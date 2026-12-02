@@ -627,6 +627,36 @@ explore: form_error {
   }
 }
 
+
+explore: form_single_action {
+  label: "Form Actions (simplified)"
+  fields: [ALL_FIELDS*,
+    -page_views.is_external_referrer_theme,
+    -page_views.is_external_referrer_subtheme,
+    -page_views.refr_theme,
+    -page_views.refr_subtheme]
+
+  join: page_views {
+    type:  left_outer
+    sql_on: ${page_views.page_view_id} = ${form_single_action.page_view_id} ;;
+    relationship: one_to_one
+  }
+  join: cmslite_themes {
+    type: left_outer
+    sql_on: ${form_single_action.formid} = ${cmslite_themes.node_id} ;;
+    relationship: one_to_one
+  }
+  join: metadata {
+    type: left_outer
+    sql_on: ${page_views.node_id} = ${metadata.node_id} ;;
+    relationship: one_to_one
+  }
+  access_filter: {
+    field: form_single_action.page_urlhost
+    user_attribute: urlhost
+  }
+}
+
 explore: cmslite_metadata {
   persist_for: "60 minutes"
 
